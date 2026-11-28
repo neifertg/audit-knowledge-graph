@@ -22,14 +22,15 @@
 <section id="top" class="top">
   <h1>Audit planning results from a reconciled risk and control map</h1>
   <div id="executive-summary">
-  <p class="hook">Your risk register and your audit files describe the same bank in different words. Linked, they show where the next audit plan should look.</p>
+  <p class="hook">A knowledge graph stores the links between risks, controls, systems and findings, so audit questions that follow those links can be shorter to write than in SQL. This project measures where that holds and where it doesn't.</p>
   <ul class="findings">
-    <li><strong>A single point of failure.</strong> {{site.json:blast_radius.system_name}} sits under {{site.json:blast_radius.controls}} controls that protect risks in {{site.json:blast_radius.units}} business units. Review it across those units in a single audit.</li>
-    <li><strong>Repeat findings under new titles.</strong> {{site.json:repeat_finding.controls}} controls failed again in later years, logged as {{site.json:repeat_finding.issues}} issues with different titles.</li>
-    <li><strong>Coverage gone stale.</strong> {{site.json:planning.stale_with_ia}} high-rated risks in Internal Audit's scope had no control tested in the last {{site.json:planning.stale_months}} months of the data.</li>
-    <li><strong>Key-person risk.</strong> {{derived:featured.owners}} people each own {{site.json:owners.key_controls}} key controls reaching {{site.json:owners.units}} business units.</li>
+    <li><strong>Same answers.</strong> Asked in SQL and in a graph over the same reconciled data, all {{derived:rounds_count}} planning questions return the same answers, and tests check each answer.</li>
+    <li><strong>Graph shorter in {{derived:verdict_counts.graph}}.</strong> Repeat findings under new titles (query size: graph {{rounds.json:rounds[5].scores.cypher}}, SQL {{rounds.json:rounds[5].scores.sql}}), open issues by business unit (graph {{rounds.json:rounds[0].scores.cypher}}, SQL {{rounds.json:rounds[0].scores.sql}}), year-over-year findings (graph {{rounds.json:rounds[6].scores.cypher}}, SQL {{rounds.json:rounds[6].scores.sql}}).</li>
+    <li><strong>SQL shorter in {{derived:verdict_counts.SQL}}.</strong> A new vendor register arrives as tables, and loading it into the graph costs more than the shorter query saves (SQL {{rounds.json:rounds[4].scores.sql}}, graph {{rounds.json:rounds[4].scores.cypher}}).</li>
+    <li><strong>Close in {{derived:verdict_counts.close}}.</strong> Among them, a system failure's reach across {{site.json:blast_radius.units}} business units (SQL {{rounds.json:rounds[2].scores.sql}}, graph {{rounds.json:rounds[2].scores.cypher}}).</li>
   </ul>
-  <p class="footnote">A synthetic bank with invented names, not any employer's data. Asked in SQL and in a graph, the same questions return the same answers. The graph informs auditor judgment; it does not score risk or set the audit plan.</p>
+  <p class="payoff">What the linked data surfaced: a data warehouse under {{site.json:blast_radius.controls}} controls, {{site.json:repeat_finding.controls}} controls failing again under new titles, {{site.json:planning.stale_with_ia}} high-rated risks with no control tested in {{site.json:planning.stale_months}} months, and {{derived:featured.owners}} people holding {{site.json:owners.key_controls}} key controls each.</p>
+  <p class="footnote">A synthetic bank with invented names, not any employer's data. <span data-disclosure="no-speed-claims">Query size, not speed: scale is the next milestone.</span> The graph informs auditor judgment; it does not score risk or set the audit plan.</p>
   </div>
   <p class="note" data-disclosure="synthetic">Descriptions in the data were written by a model ahead of time and committed. The warehouse, repeat-finding and stale-coverage findings and the {{derived:featured.yoy_name}} increase are planted test cases that check the queries; the ownership concentration was not planted.</p>
   <p class="pointer" data-statement="kg-pointer">New to knowledge graphs? <a href="#what-is-a-knowledge-graph">A short explanation opens the supporting evidence below.</a></p>

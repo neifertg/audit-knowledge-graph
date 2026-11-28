@@ -26,18 +26,21 @@ CDN = "https://cdnjs.cloudflare.com/ajax/libs/cytoscape/3.34.4/cytoscape.min.js"
 SRI = "sha512-9oWrVcc9R1+KL87uqCWwsamtDPJknyeNh/xCFh5SHEsgvV7Icb5Vgungsyljhdeyt+LNKGC9bhwKKQ0C6TiPOw=="
 # The brief's fixed text: the words between the figures.
 EXECUTIVE = [
-    # The owner's choice of 2026-11-23 (option A): a hook, four findings, a footnote. Same text in the README.
-    "Your risk register and your audit files describe the same bank in different words. Linked, they show where the next audit plan should look.",
-    "A single point of failure.",
-    "Ylvara Data Warehouse sits under 44 controls that protect risks in 20 business units. Review it across those units in a single audit.",
-    "Repeat findings under new titles.",
-    "6 controls failed again in later years, logged as 14 issues with different titles.",
-    "Coverage gone stale.",
-    "15 high-rated risks in Internal Audit's scope had no control tested in the last 24 months of the data.",
-    "Key-person risk.",
-    "2 people each own 9 key controls reaching 7 business units.",
-    "A synthetic bank with invented names, not any employer's data. Asked in SQL and in a graph, the same questions return the same answers. The graph informs auditor judgment; it does not score risk or set the audit plan.",
+    # The owner's choice of 2026-11-28 (option A): the graph case with an honest scorecard. Same text in the README.
+    "A knowledge graph stores the links between risks, controls, systems and findings, so audit questions that follow those links can be shorter to write than in SQL. This project measures where that holds and where it doesn't.",
+    "Same answers.",
+    "Asked in SQL and in a graph over the same reconciled data, all 7 planning questions return the same answers, and tests check each answer.",
+    "Graph shorter in 3.",
+    "Repeat findings under new titles (query size: graph 12, SQL 17), open issues by business unit (graph 7, SQL 9), year-over-year findings (graph 8, SQL 10).",
+    "SQL shorter in 1.",
+    "A new vendor register arrives as tables, and loading it into the graph costs more than the shorter query saves (SQL 29, graph 41).",
+    "Close in 3.",
+    "Among them, a system failure's reach across 20 business units (SQL 8, graph 7).",
+    "What the linked data surfaced: a data warehouse under 44 controls, 6 controls failing again under new titles, 15 high-rated risks with no control tested in 24 months, and 2 people holding 9 key controls each.",
+    "A synthetic bank with invented names, not any employer's data. Query size, not speed: scale is the next milestone. The graph informs auditor judgment; it does not score risk or set the audit plan.",
 ]
+# Which rounds the summary names under each verdict; a test holds the summary to the measured verdicts.
+SUMMARY_VERDICTS = {6: "graph", 1: "graph", 7: "graph", 5: "SQL", 3: "close"}
 
 COPY = [
     "Audit planning results from a reconciled risk and control map",
@@ -628,6 +631,18 @@ class SiteTests(unittest.TestCase):
         self.assertIn("src/features/rounds/symmetry.py", doc)
         self.assertNotIn("is in `changes/020-verdict-rule-count-cypher-writes-once-as/plan.md`", doc)
         self.assertIn("kg-explainer", readme)   # 025
+
+    def test_summary_names_rounds_by_their_measured_verdicts(self):
+        by_num = {x["number"]: x for x in rounds()["rounds"]}
+        for number, verdict in SUMMARY_VERDICTS.items():
+            self.assertEqual(by_num[number]["measured_verdict"], verdict, f"round {number}")
+        # round 5's loss is its setup: asked on its own, the graph's query is the shorter one
+        split = json.loads(X.SITE_JSON.read_text(encoding="utf-8"))["round5_split"]
+        self.assertLess(split["query"]["cypher"], split["query"]["sql"])
+        self.assertGreater(split["setup"]["cypher"], split["setup"]["sql"])
+        # the round the summary calls a system failure's reach is the blast-radius round
+        site = json.loads(X.SITE_JSON.read_text(encoding="utf-8"))
+        self.assertEqual(by_num[3]["rows"][0][0], site["blast_radius"]["system_id"])
 
     # ---------------- 025: finish the brief ----------------
 
